@@ -41,6 +41,12 @@ parser.add_argument(
     help="rescale image by this factor",
     default=1.0)
 parser.add_argument(
+    "-s",
+    "--set_resolution",
+    type=int,
+    nargs=2,
+    help='override default camera resolution as W H')
+parser.add_argument(
     'video_file',
     metavar='video_file',
     type=str,
@@ -60,8 +66,9 @@ def hist_lines(hist):
     h = np.ones((300, 256, 3)) * 255  # white background
     cv2.normalize(hist, hist, 0, 255, cv2.NORM_MINMAX)
     hist = np.int32(np.around(hist))
-    for x, y in enumerate(hist):
-        y = y[0]
+    # N.B. calcHist() returns an N x 1 array in OpenCV 4.x but a 1D array of
+    # length N in OpenCV 5.x - ravel() gives us a 1D array in both cases
+    for x, y in enumerate(hist.ravel()):
         cv2.line(h, (x, 0), (x, y), (0, 0, 0))  # black bars
     y = np.flipud(h)
     return y
@@ -123,11 +130,21 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
     tile_size = 8
     cv2.createTrackbar("tile size", window_name4, tile_size, 64, nothing)
 
+    # override default camera resolution
+
+    if (args.set_resolution is not None):
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.set_resolution[1])
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.set_resolution[0])
+
+    print("INFO: input resolution : (",
+          int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), "x",
+          int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), ")")
+
     while (keep_processing):
 
         # if video file or camera successfully open then read frame from video
 
-        if (cap.isOpened):
+        if (cap.isOpened()):
             ret, frame = cap.read()
 
             # when we reach the end of the video (file) exit cleanly
@@ -142,6 +159,12 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
                 frame = cv2.resize(
                     frame, (0, 0), fx=args.rescale, fy=args.rescale)
 
+        else:
+            # video file or camera is no longer open, so exit cleanly
+
+            keep_processing = False
+            continue
+
         # convert to grayscale
 
         gray_img = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -154,6 +177,10 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
 
         clip_limit = cv2.getTrackbarPos("clip limit", window_name4)
         tile_size = cv2.getTrackbarPos("tile size", window_name4)
+
+        # check tile size is at least 1 (as a tile size of 0 will crash OpenCV)
+
+        tile_size = max(1, tile_size)
 
         # perform filtering
 

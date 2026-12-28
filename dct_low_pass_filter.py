@@ -42,6 +42,12 @@ parser.add_argument(
     help="rescale image by this factor",
     default=1.0)
 parser.add_argument(
+    "-s",
+    "--set_resolution",
+    type=int,
+    nargs=2,
+    help='override default camera resolution as W H')
+parser.add_argument(
     'video_file',
     metavar='video_file',
     type=str,
@@ -120,15 +126,31 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
     cv2.namedWindow(window_name2, cv2.WINDOW_NORMAL)
     cv2.namedWindow(window_name3, cv2.WINDOW_NORMAL)
 
+    # override default camera resolution
+
+    if (args.set_resolution is not None):
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.set_resolution[1])
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.set_resolution[0])
+
+    print("INFO: input resolution : (",
+          int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), "x",
+          int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), ")")
+
     # if video file or camera successfully open then read frame from video
 
-    if (cap.isOpened):
+    if (cap.isOpened()):
         ret, frame = cap.read()
 
         # rescale if specified
 
         if (args.rescale != 1.0):
             frame = cv2.resize(frame, (0, 0), fx=args.rescale, fy=args.rescale)
+
+    else:
+        # video file or camera is not open, so exit
+
+        print("Cannot read from video file or camera.")
+        sys.exit()
 
     # convert to grayscale
 
@@ -151,7 +173,7 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
 
         # if video file or camera successfully open then read frame from video
 
-        if (cap.isOpened):
+        if (cap.isOpened()):
             ret, frame = cap.read()
 
             # when we reach the end of the video (file) exit cleanly
@@ -165,6 +187,12 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
             if (args.rescale != 1.0):
                 frame = cv2.resize(
                     frame, (0, 0), fx=args.rescale, fy=args.rescale)
+
+        else:
+            # video file or camera is no longer open, so exit cleanly
+
+            keep_processing = False
+            continue
 
         # start a timer (to see how long processing and display takes)
 
@@ -210,8 +238,9 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
         # can see the output
 
         min_val, max_val, min_loc, max_loc = cv2.minMaxLoc(filtered_img)
+        val_range = max(1e-6, max_val - min_val)  # avoid divide by zero
         filtered_img_normalized = filtered_img * \
-            (1.0 / (max_val - min_val)) + ((-min_val) / (max_val - min_val))
+            (1.0 / val_range) + ((-min_val) / val_range)
         filtered_img_normalized = np.uint8(filtered_img_normalized * 255)
 
         # calculate the DCT spectrum for visualization

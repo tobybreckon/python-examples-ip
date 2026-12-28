@@ -40,6 +40,12 @@ parser.add_argument(
     help="rescale image by this factor",
     default=1.0)
 parser.add_argument(
+    "-s",
+    "--set_resolution",
+    type=int,
+    nargs=2,
+    help='override default camera resolution as W H')
+parser.add_argument(
     'video_file',
     metavar='video_file',
     type=str,
@@ -104,15 +110,31 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
     threshold = 0
     cv2.createTrackbar("threshold", window_name2, threshold, 255, nothing)
 
+    # override default camera resolution
+
+    if (args.set_resolution is not None):
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.set_resolution[1])
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.set_resolution[0])
+
+    print("INFO: input resolution : (",
+          int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), "x",
+          int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), ")")
+
     # if video file or camera successfully open then read frame from video
 
-    if (cap.isOpened):
+    if (cap.isOpened()):
         ret, frame = cap.read()
 
         # rescale if specified
 
         if (args.rescale != 1.0):
             frame = cv2.resize(frame, (0, 0), fx=args.rescale, fy=args.rescale)
+
+    else:
+        # video file or camera is not open, so exit
+
+        print("Cannot read from video file or camera.")
+        sys.exit()
 
     # make a deep copy of this (as all camera frames otherwise reside
     # in the same portion of allocated memory)
@@ -123,7 +145,7 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
 
         # if video file or camera successfully open then read frame from video
 
-        if (cap.isOpened):
+        if (cap.isOpened()):
             ret, frame = cap.read()
 
             # when we reach the end of the video (file) exit cleanly
@@ -137,6 +159,12 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
             if (args.rescale != 1.0):
                 frame = cv2.resize(
                     frame, (0, 0), fx=args.rescale, fy=args.rescale)
+
+        else:
+            # video file or camera is no longer open, so exit cleanly
+
+            keep_processing = False
+            continue
 
         if (use_greyscale):
             frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -173,7 +201,7 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
             # otherwise set to 0 (black)
 
             ret, thresholded_img = cv2.threshold(
-                brightened_img, 127, 255, cv2.THRESH_BINARY)
+                brightened_img, threshold, 255, cv2.THRESH_BINARY)
             cv2.imshow(window_name2, thresholded_img)
         else:
             # otherwise just display the non-thresholded one

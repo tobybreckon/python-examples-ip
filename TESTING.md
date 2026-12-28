@@ -2,7 +2,7 @@
 
 As OpenCV is a complex beast, to ensure the full installation of OpenCV is working correctly we perform the following tests.
 
-All tested with [OpenCV](http://www.opencv.org) 3.x / 4.x and Python 3.x.
+All tested with [OpenCV](http://www.opencv.org) 3.x / 4.x / 5.x and Python 3.x.
 
 _Assumes that git and wget tools are available on the command line or that similar tools are available to access git / download files._
 
@@ -139,12 +139,12 @@ python3 ./save_video.py -c 0
 
 ## Test #4 - test video read function:
 
-(for MS Windows download video from [here](https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_720p_surround.avi) and save as video.avi in directory python-examples-ip-master)
+(for MS Windows download video from [here](https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4) and save as video.avi in directory python-examples-ip-master)
 
 ```
 .. (as per test 1 for steps 1 + 2)
-wget https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_720p_surround.avi
-mv big_buck_bunny_720p_surround.avi video.avi
+wget https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4
+mv Big_Buck_Bunny_360_10s_1MB.mp4 video.avi
 python3 ./capture_video.py
 ```
 

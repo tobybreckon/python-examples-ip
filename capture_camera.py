@@ -35,6 +35,12 @@ parser.add_argument(
     type=float,
     help="rescale image by this factor",
     default=1.0)
+parser.add_argument(
+    "-s",
+    "--set_resolution",
+    type=int,
+    nargs=2,
+    help='override default camera resolution as W H')
 args = parser.parse_args()
 
 #####################################################################
@@ -61,7 +67,17 @@ window_name = "Live Camera Input"  # window name
 
 if not (cap.open(args.camera_to_use)):
     print("Cannot open camera - check connection and operation as suggested.")
-    sys.exit
+    sys.exit()
+
+# override default camera resolution
+
+if (args.set_resolution is not None):
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.set_resolution[1])
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.set_resolution[0])
+
+print("INFO: input resolution : (",
+      int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), "x",
+      int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), ")")
 
 # read an image from the camera
 
