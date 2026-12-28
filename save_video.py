@@ -39,6 +39,12 @@ parser.add_argument(
     type=float,
     help="rescale image by this factor",
     default=1.0)
+parser.add_argument(
+    "-s",
+    "--set_resolution",
+    type=int,
+    nargs=2,
+    help='override default camera resolution as W H')
 args = parser.parse_args()
 
 video_width = 640
@@ -78,6 +84,16 @@ if ((cap.open("input.avi")) or (cap.open(args.camera_to_use))):
     # create window by name (as resizable)
 
     cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
+
+    # override default camera resolution
+
+    if (args.set_resolution is not None):
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.set_resolution[1])
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.set_resolution[0])
+
+    print("INFO: input resolution : (",
+          int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), "x",
+          int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), ")")
 
     while (keep_processing):
 

@@ -39,6 +39,12 @@ parser.add_argument(
     help="rescale image by this factor",
     default=1.0)
 parser.add_argument(
+    "-s",
+    "--set_resolution",
+    type=int,
+    nargs=2,
+    help='override default camera resolution as W H')
+parser.add_argument(
     'video_file',
     metavar='video_file',
     type=str,
@@ -111,6 +117,16 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
     cv2.createTrackbar("sigma S", window_name3, sigma_s, 25, nothing)
     sigma_r = 10
     cv2.createTrackbar("sigma R", window_name3, sigma_r, 25, nothing)
+
+    # override default camera resolution
+
+    if (args.set_resolution is not None):
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.set_resolution[1])
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.set_resolution[0])
+
+    print("INFO: input resolution : (",
+          int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), "x",
+          int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), ")")
 
     while (keep_processing):
 

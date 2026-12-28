@@ -17,7 +17,9 @@ More generally most of the examples accessing camera or video can be used as fol
 
 ```
 python3 ./skeleton.py -h
-usage: skeleton.py [-h] [-c CAMERA_TO_USE] [-r RESCALE] [video_file]
+usage: skeleton.py [-h] [-c CAMERA_TO_USE] [-r RESCALE]
+                   [-s SET_RESOLUTION SET_RESOLUTION]
+                   [video_file]
 
 Perform ./skeleton.py example operation on incoming camera/video image
 
@@ -30,6 +32,8 @@ optional arguments:
                         specify camera to use
   -r RESCALE, --rescale RESCALE
                         rescale image by this factor
+  -s SET_RESOLUTION SET_RESOLUTION, --set_resolution SET_RESOLUTION SET_RESOLUTION
+                        override default camera resolution as W H
 ```
 
 Most run with a webcam connected or from a command line supplied video file of a format OpenCV supports on your system (supplied as a command line argument as per above).
