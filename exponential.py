@@ -67,9 +67,11 @@ def exponential_transform(image, c, alpha):
     for i in range(0, image.shape[1]):  # image width
         for j in range(0, image.shape[0]):  # image height
 
-            # compute exponential transform
+            # compute exponential transform (limiting the result to the maximum
+            # 8-bit pixel value of 255, to avoid integer overflow)
 
-            image[j, i] = int(c * (math.pow(1 + alpha, image[j, i]) - 1))
+            image[j, i] = min(255, int(
+                c * (math.pow(1 + alpha, image[j, i]) - 1)))
     return image
 
 
@@ -120,7 +122,7 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
 
         # if video file or camera successfully open then read frame from video
 
-        if (cap.isOpened):
+        if (cap.isOpened()):
             ret, frame = cap.read()
 
             # when we reach the end of the video (file) exit cleanly
@@ -134,6 +136,12 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
             if (args.rescale != 1.0):
                 frame = cv2.resize(
                     frame, (0, 0), fx=args.rescale, fy=args.rescale)
+
+        else:
+            # video file or camera is no longer open, so exit cleanly
+
+            keep_processing = False
+            continue
 
         # convert to grayscale
 

@@ -61,7 +61,7 @@ window_name = "Live Camera Input"  # window name
 
 if not (cap.open(args.camera_to_use)):
     print("Cannot open camera - check connection and operation as suggested.")
-    sys.exit
+    sys.exit()
 
 # read an image from the camera
 

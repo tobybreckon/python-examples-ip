@@ -84,7 +84,7 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
 
         # if video file or camera successfully open then read frame from video
 
-        if (cap.isOpened):
+        if (cap.isOpened()):
             ret, frame = cap.read()
 
             # when we reach the end of the video (file) exit cleanly
@@ -98,6 +98,12 @@ if (((args.video_file) and (cap.open(str(args.video_file))))
             if (args.rescale != 1.0):
                 frame = cv2.resize(
                     frame, (0, 0), fx=args.rescale, fy=args.rescale)
+
+        else:
+            # video file or camera is no longer open, so exit cleanly
+
+            keep_processing = False
+            continue
 
         # start a timer (to see how long processing and display takes)
 

@@ -5,7 +5,7 @@ at [Durham University](http://www.durham.ac.uk) (UK) by [Prof. Toby Breckon](htt
 
 ![Python - PEP8](https://github.com/tobybreckon/python-examples-ip/workflows/Python%20-%20PEP8/badge.svg)
 
-All tested with [OpenCV](http://www.opencv.org) 3.x / 4.x and Python 3.x.
+All tested with [OpenCV](http://www.opencv.org) 3.x / 4.x / 5.x and Python 3.x.
 
 ```
 # Example : <................................> processing from a video file
